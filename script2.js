@@ -1,2 +1,6 @@
-// Kept intentionally empty so legacy Canvas embeds do not 404.
-// All personal sheet logic has been removed from this public repository.
+// Legacy hook preserved for Canvas compatibility.
+// All Google Sheets / GOOGLEFINANCE calls have been removed for privacy.
+window.CountPrivacyBridge = Object.freeze({
+  source: "status.json",
+  exposesBalances: false
+});

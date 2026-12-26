@@ -7,12 +7,12 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <main class="card" id="retire-widget">
-    <div class="ring-wrap">
-      <svg id="ring" width="120" height="120" viewBox="0 0 120 120" aria-label="Readiness ring">
+  <div class="countdown-shell" id="countdown-widget">
+    <div class="ring-panel">
+      <svg class="ring-svg" viewBox="0 0 120 120" width="112" height="112" aria-label="Status ring">
         <circle class="ring-track" cx="60" cy="60" r="50" />
         <circle
-          id="ring-arc"
+          id="ring-progress"
           class="ring-progress"
           cx="60"
           cy="60"
@@ -22,19 +22,35 @@
           transform="rotate(-90 60 60)"
         />
       </svg>
-      <div class="ring-center">
-        <span id="ring-status" class="ring-status">—</span>
+      <div class="ring-label-wrap">
+        <span id="ring-badge" class="ring-badge">SYNC</span>
       </div>
     </div>
 
-    <div class="details">
-      <div id="ring-label" class="label">Countdown</div>
-      <div id="countdown" class="countdown">Loading...</div>
-      <div id="target-date" class="meta"></div>
-      <div id="updated" class="meta subtle"></div>
-    </div>
-  </main>
+    <div class="clock-panel">
+      <div class="header-row">
+        <span id="countdown-title" class="countdown-title">Countdown</span>
+        <span id="updated-at" class="updated-at"></span>
+      </div>
 
+      <div class="tiles" role="timer" aria-live="polite">
+        <div class="tile" data-unit="days">
+          <div class="tile-value" id="days">0000</div>
+          <div class="tile-label">Days</div>
+        </div>
+        <div class="tile" data-unit="hours">
+          <div class="tile-value" id="hours">00</div>
+          <div class="tile-label">Hours</div>
+        </div>
+        <div class="tile" data-unit="minutes">
+          <div class="tile-value" id="minutes">00</div>
+          <div class="tile-label">Min</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./script2.js"></script>
   <script src="./script.js"></script>
 </body>
 </html>
