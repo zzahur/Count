@@ -15,9 +15,31 @@
 
     <div class="grid-columns">
       <div class="clock-col">
-        <div class="ring-frame">
-          <!-- Replace src with your clock logo filename in the repo if different -->
-          <img id="clock-hand-layer" class="clock-dial" src="./ECR Physics Logo Color Icon.png" alt="ECR Physics clock" />
+        <div class="ring-frame" id="ring-frame">
+          <!-- Static clock dial & ECR Physics graphic (never rotates) -->
+          <img
+            id="clock-dial"
+            class="clock-dial"
+            src="./ECR Physics Logo Color Icon.png"
+            alt="ECR Physics clock dial"
+          />
+          <!-- Rotating hand layer only (pivots around the center hub) -->
+          <svg
+            id="clock-hand-layer"
+            class="clock-hand-layer"
+            viewBox="0 0 200 200"
+            aria-hidden="true"
+          >
+            <g id="clock-hand-pivot" transform="rotate(0 100 100)">
+              <!-- Long hand pointing straight up (12 o'clock at 0 deg) -->
+              <polygon points="96,100 104,100 102,28 98,28" fill="#111827" />
+              <!-- Short counterweight tail -->
+              <polygon points="98,100 102,100 101,168 99,168" fill="#111827" />
+              <!-- Center pivot cap -->
+              <circle cx="100" cy="100" r="8" fill="#ffffff" stroke="#111827" stroke-width="4" />
+              <circle cx="100" cy="100" r="2.5" fill="#111827" />
+            </g>
+          </svg>
         </div>
         <div class="brand-caption">ECR Physics</div>
       </div>

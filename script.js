@@ -9,7 +9,7 @@
   const els = {
     title: document.getElementById("title"),
     subtitle: document.getElementById("target-subtitle"),
-    clockLayer: document.getElementById("clock-hand-layer"),
+    handPivot: document.getElementById("clock-hand-pivot"),
     years: document.getElementById("years"),
     days: document.getElementById("days"),
     hours: document.getElementById("hours"),
@@ -43,9 +43,10 @@
     if (els.minutes) els.minutes.textContent = String(minutes).padStart(2, "0");
     if (els.seconds) els.seconds.textContent = String(seconds).padStart(2, "0");
 
-    if (els.clockLayer) {
+    // Rotate ONLY the clock hand around the (100, 100) hub
+    if (els.handPivot) {
       const deg = (now.getSeconds() + now.getMilliseconds() / 1000) * 6;
-      els.clockLayer.style.transform = `rotate(${deg.toFixed(2)}deg)`;
+      els.handPivot.setAttribute("transform", `rotate(${deg.toFixed(2)} 100 100)`);
     }
   }
 
