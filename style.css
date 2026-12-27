@@ -1,143 +1,121 @@
 :root {
-  --ring-color: #16a34a;
-  --tile-bg: #111827;
-  --tile-text: #f9fafb;
-  --tile-muted: #9ca3af;
-  --card-bg: rgba(17, 24, 39, 0.04);
-  --card-border: rgba(17, 24, 39, 0.12);
+  --ring-color: #5a9b68;
+  --navy-1: #24295e;
+  --navy-2: #484e8d;
+  --tint-1: #e8ecf7;
+  --tint-2: #f3f5fa;
+  --tint-3: #e7ebf6;
+  --ink: #16213a;
+  --muted: #5b6780;
 }
 
-* {
-  box-sizing: border-box;
-}
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  padding: 12px;
+  padding: 8px;
   background: transparent;
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  display: flex;
-  justify-content: center;
-  align-items: center;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  color: var(--ink);
 }
 
-.countdown-shell {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  padding: 18px 22px;
-  border-radius: 18px;
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  max-width: 680px;
-  width: 100%;
+.banner-wrap {
+  max-width: 1120px;
+  margin: 0 auto;
 }
 
-.ring-panel {
-  position: relative;
-  width: 112px;
-  height: 112px;
-  flex-shrink: 0;
-}
-
-.ring-track {
-  fill: none;
-  stroke: rgba(148, 163, 184, 0.25);
-  stroke-width: 9;
-}
-
-.ring-progress {
-  fill: none;
-  stroke: var(--ring-color);
-  stroke-width: 9;
-  stroke-linecap: round;
-  transition: stroke 0.35s ease, stroke-dashoffset 0.6s ease;
-}
-
-.ring-label-wrap {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.ring-badge {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--tile-bg);
-  background: #ffffff;
-  padding: 4px 8px;
-  border-radius: 999px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.12);
-}
-
-.clock-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  flex: 1;
-  min-width: 260px;
-}
-
-.header-row {
+.banner-header {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  gap: 12px;
+  gap: 16px;
+  margin-bottom: 10px;
 }
 
-.countdown-title {
-  font-size: 0.95rem;
+.banner-title {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.4vw, 2rem);
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: #1f2937;
 }
 
-.updated-at {
-  font-size: 0.75rem;
-  color: #6b7280;
+.banner-date {
+  font-size: 0.95rem;
+  color: var(--muted);
+  white-space: nowrap;
 }
 
-.tiles {
+.grid-columns {
   display: grid;
-  grid-template-columns: repeat(3, minmax(76px, 1fr));
-  gap: 12px;
+  grid-template-columns: 210px repeat(5, minmax(110px, 1fr));
+  border-top: 4px solid var(--ring-color);
+  background: #ffffff;
+  min-height: 230px;
 }
 
-.tile {
-  background: var(--tile-bg);
-  color: var(--tile-text);
-  border-radius: 12px;
-  padding: 12px 10px;
-  text-align: center;
-  border-bottom: 4px solid var(--ring-color);
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
-  transition: border-color 0.35s ease, transform 0.25s ease;
+.clock-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 14px 10px;
+  background: #ffffff;
 }
 
-.tile.is-ticking {
-  transform: translateY(-3px) scale(1.02);
+.ring-frame {
+  width: 156px;
+  height: 156px;
+  border-radius: 50%;
+  border: 6px solid var(--ring-color);
+  display: grid;
+  place-items: center;
+  position: relative;
+  overflow: hidden;
 }
 
-.tile-value {
-  font-size: clamp(1.6rem, 4vw, 2.3rem);
-  font-weight: 800;
-  font-variant-numeric: tabular-nums;
+.clock-dial {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform-origin: 50% 50%;
+  transition: transform 0.12s linear;
+}
+
+.brand-caption {
+  margin-top: 8px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #111827;
+}
+
+.stat-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 22px 20px;
+  border-top: 4px solid transparent;
+}
+
+.stat-col:nth-child(2) { background: var(--navy-1); color: #ffffff; border-top-color: var(--navy-1); }
+.stat-col:nth-child(3) { background: var(--navy-2); color: #ffffff; border-top-color: #8ea1c4; }
+.stat-col:nth-child(4) { background: var(--tint-1); color: var(--ink); border-top-color: var(--navy-1); }
+.stat-col:nth-child(5) { background: var(--tint-2); color: var(--ink); border-top-color: var(--navy-1); }
+.stat-col:nth-child(6) { background: var(--tint-3); color: var(--ink); border-top-color: #c7a93b; }
+
+.stat-value {
+  font-size: clamp(2.1rem, 4vw, 3.4rem);
+  font-weight: 300;
   line-height: 1.05;
-  letter-spacing: 0.03em;
+  font-variant-numeric: tabular-nums;
 }
 
-.tile-label {
+.stat-label {
   margin-top: 6px;
-  font-size: 0.72rem;
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.1em;
-  color: var(--tile-muted);
+  font-size: 0.95rem;
+  opacity: 0.85;
+}
+
+@media (max-width: 820px) {
+  .grid-columns { grid-template-columns: repeat(2, 1fr); }
+  .clock-col { grid-column: 1 / -1; }
+  .banner-date { white-space: normal; }
 }

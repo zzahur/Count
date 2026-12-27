@@ -1,120 +1,82 @@
 (() => {
   const RING_COLORS = {
-    green: "#16a34a",
+    green: "#5a9b68",
     amber: "#d97706",
     red: "#dc2626",
     unknown: "#9ca3af"
   };
 
-  const RING_BADGES = {
-    green: "ON TRACK",
-    amber: "WATCH",
-    red: "DELAYED",
-    unknown: "OFFLINE"
-  };
-
   const els = {
-    ringProgress: document.getElementById("ring-progress"),
-    ringBadge: document.getElementById("ring-badge"),
-    title: document.getElementById("countdown-title"),
-    updatedAt: document.getElementById("updated-at"),
+    title: document.getElementById("title"),
+    subtitle: document.getElementById("target-subtitle"),
+    clockLayer: document.getElementById("clock-hand-layer"),
+    years: document.getElementById("years"),
     days: document.getElementById("days"),
     hours: document.getElementById("hours"),
-    minutes: document.getElementById("minutes")
+    minutes: document.getElementById("minutes"),
+    seconds: document.getElementById("seconds")
   };
 
-  const tileEls = {
-    days: document.querySelector('.tile[data-unit="days"]'),
-    hours: document.querySelector('.tile[data-unit="hours"]'),
-    minutes: document.querySelector('.tile[data-unit="minutes"]')
-  };
+  let timer = null;
 
-  const CIRCUMFERENCE = 2 * Math.PI * 50;
-  let lastValues = { days: null, hours: null, minutes: null };
-  let intervalId = null;
-
-  function pulseTile(unit) {
-    const tile = tileEls[unit];
-    if (!tile) return;
-    tile.classList.remove("is-ticking");
-    void tile.offsetWidth;
-    tile.classList.add("is-ticking");
-    setTimeout(() => tile.classList.remove("is-ticking"), 260);
-  }
-
-  function applyRingState(ringKey) {
-    const key = RING_COLORS[ringKey] ? ringKey : "unknown";
-    const color = RING_COLORS[key];
+  function applyRing(ring) {
+    const color = RING_COLORS[ring] || RING_COLORS.unknown;
     document.documentElement.style.setProperty("--ring-color", color);
-    if (els.ringProgress) {
-      els.ringProgress.setAttribute("stroke", color);
-    }
-    if (els.ringBadge) {
-      els.ringBadge.textContent = RING_BADGES[key];
-    }
   }
 
-  function updateClock(targetDate) {
+  function render(target) {
     const now = new Date();
-    const diffMs = Math.max(0, targetDate.getTime() - now.getTime());
-    const totalMinutes = Math.floor(diffMs / 60000);
-    const days = Math.floor(totalMinutes / (60 * 24));
-    const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-    const minutes = totalMinutes % 60;
+    const totalSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
 
-    const formatted = {
-      days: String(days).padStart(4, "0"),
-      hours: String(hours).padStart(2, "0"),
-      minutes: String(minutes).padStart(2, "0")
-    };
+    const secPerYear = 365.25 * 86400;
+    const years = Math.floor(totalSec / secPerYear);
+    const remAfterYears = totalSec - Math.floor(years * secPerYear);
 
-    if (els.days && els.days.textContent !== formatted.days) {
-      els.days.textContent = formatted.days;
-      if (lastValues.days !== null) pulseTile("days");
-    }
-    if (els.hours && els.hours.textContent !== formatted.hours) {
-      els.hours.textContent = formatted.hours;
-      if (lastValues.hours !== null) pulseTile("hours");
-    }
-    if (els.minutes && els.minutes.textContent !== formatted.minutes) {
-      els.minutes.textContent = formatted.minutes;
-      if (lastValues.minutes !== null) pulseTile("minutes");
-    }
+    const days = Math.floor(remAfterYears / 86400);
+    const hours = Math.floor((remAfterYears % 86400) / 3600);
+    const minutes = Math.floor((remAfterYears % 3600) / 60);
+    const seconds = remAfterYears % 60;
 
-    lastValues = formatted;
+    if (els.years) els.years.textContent = String(years);
+    if (els.days) els.days.textContent = String(days);
+    if (els.hours) els.hours.textContent = String(hours).padStart(2, "0");
+    if (els.minutes) els.minutes.textContent = String(minutes).padStart(2, "0");
+    if (els.seconds) els.seconds.textContent = String(seconds).padStart(2, "0");
 
-    // Subtle ring progress based on fractional day remaining
-    if (els.ringProgress) {
-      const dayFraction = (diffMs % 86400000) / 86400000;
-      const offset = CIRCUMFERENCE * dayFraction;
-      els.ringProgress.setAttribute("stroke-dashoffset", offset.toFixed(2));
+    if (els.clockLayer) {
+      const deg = (now.getSeconds() + now.getMilliseconds() / 1000) * 6;
+      els.clockLayer.style.transform = `rotate(${deg.toFixed(2)}deg)`;
     }
   }
 
   async function init() {
     try {
       const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("Failed to fetch status.json");
+      if (!res.ok) throw new Error("status.json missing");
       const data = await res.json();
 
-      applyRingState(data.ring);
+      applyRing(data.ring);
       if (els.title && data.label) els.title.textContent = data.label;
-      if (els.updatedAt && data.updatedAt) {
-        els.updatedAt.textContent = `Updated ${data.updatedAt}`;
+
+      const target = new Date(data.targetDate);
+      if (Number.isNaN(target.getTime())) return;
+
+      if (els.subtitle) {
+        els.subtitle.textContent = target.toLocaleString("en-US", {
+          weekday: "long",
+          month: "long",
+          day: "numeric",
+          year: "numeric",
+          hour: "numeric",
+          minute: "2-digit"
+        });
       }
 
-      const targetDate = new Date(data.targetDate);
-      if (Number.isNaN(targetDate.getTime())) {
-        if (els.title) els.title.textContent = "Invalid Target Date";
-        return;
-      }
-
-      updateClock(targetDate);
-      if (intervalId) clearInterval(intervalId);
-      intervalId = setInterval(() => updateClock(targetDate), 1000);
+      render(target);
+      if (timer) clearInterval(timer);
+      timer = setInterval(() => render(target), 1000);
     } catch {
-      applyRingState("unknown");
-      if (els.title) els.title.textContent = "Status Unavailable";
+      applyRing("unknown");
     }
   }
 

@@ -7,48 +7,28 @@
   <link rel="stylesheet" href="./style.css" />
 </head>
 <body>
-  <div class="countdown-shell" id="countdown-widget">
-    <div class="ring-panel">
-      <svg class="ring-svg" viewBox="0 0 120 120" width="112" height="112" aria-label="Status ring">
-        <circle class="ring-track" cx="60" cy="60" r="50" />
-        <circle
-          id="ring-progress"
-          class="ring-progress"
-          cx="60"
-          cy="60"
-          r="50"
-          stroke-dasharray="314.16"
-          stroke-dashoffset="0"
-          transform="rotate(-90 60 60)"
-        />
-      </svg>
-      <div class="ring-label-wrap">
-        <span id="ring-badge" class="ring-badge">SYNC</span>
-      </div>
-    </div>
+  <section class="banner-wrap">
+    <header class="banner-header">
+      <h1 id="title" class="banner-title">Countdown to Mr. Z's Retirement</h1>
+      <div id="target-subtitle" class="banner-date"></div>
+    </header>
 
-    <div class="clock-panel">
-      <div class="header-row">
-        <span id="countdown-title" class="countdown-title">Countdown</span>
-        <span id="updated-at" class="updated-at"></span>
+    <div class="grid-columns">
+      <div class="clock-col">
+        <div class="ring-frame">
+          <!-- Replace src with your clock logo filename in the repo if different -->
+          <img id="clock-hand-layer" class="clock-dial" src="./ECR Physics Logo Color Icon.png" alt="ECR Physics clock" />
+        </div>
+        <div class="brand-caption">ECR Physics</div>
       </div>
 
-      <div class="tiles" role="timer" aria-live="polite">
-        <div class="tile" data-unit="days">
-          <div class="tile-value" id="days">0000</div>
-          <div class="tile-label">Days</div>
-        </div>
-        <div class="tile" data-unit="hours">
-          <div class="tile-value" id="hours">00</div>
-          <div class="tile-label">Hours</div>
-        </div>
-        <div class="tile" data-unit="minutes">
-          <div class="tile-value" id="minutes">00</div>
-          <div class="tile-label">Min</div>
-        </div>
-      </div>
+      <div class="stat-col"><div id="years" class="stat-value">0</div><div class="stat-label">years</div></div>
+      <div class="stat-col"><div id="days" class="stat-value">0</div><div class="stat-label">days</div></div>
+      <div class="stat-col"><div id="hours" class="stat-value">00</div><div class="stat-label">hours</div></div>
+      <div class="stat-col"><div id="minutes" class="stat-value">00</div><div class="stat-label">minutes</div></div>
+      <div class="stat-col"><div id="seconds" class="stat-value">00</div><div class="stat-label">seconds</div></div>
     </div>
-  </div>
+  </section>
 
   <script src="./script2.js"></script>
   <script src="./script.js"></script>
