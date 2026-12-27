@@ -1,85 +1,83 @@
 (() => {
-  const RING_COLORS = {
-    green: "#5a9b68",
-    amber: "#d97706",
-    red: "#dc2626",
-    unknown: "#9ca3af"
-  };
+  const RINGS = ["green", "amber", "red"];
+  const $ = id => document.getElementById(id);
 
-  const els = {
-    title: document.getElementById("title"),
-    subtitle: document.getElementById("target-subtitle"),
-    handPivot: document.getElementById("clock-hand-pivot"),
-    years: document.getElementById("years"),
-    days: document.getElementById("days"),
-    hours: document.getElementById("hours"),
-    minutes: document.getElementById("minutes"),
-    seconds: document.getElementById("seconds")
-  };
+  // Used until status.json loads, or if it can't be read.
+  let target = new Date("2041-06-07T13:00:00-07:00");
 
-  let timer = null;
-
-  function applyRing(ring) {
-    const color = RING_COLORS[ring] || RING_COLORS.unknown;
-    document.documentElement.style.setProperty("--ring-color", color);
+  function timeLeft(now) {
+    if (now >= target) return { years: 0, days: 0, hours: 0, minutes: 0, seconds: 0, done: true };
+    // Count whole calendar years first, so leap days never throw off the day count.
+    const plusYears = n => { const d = new Date(now); d.setFullYear(d.getFullYear() + n); return d; };
+    let years = target.getFullYear() - now.getFullYear();
+    if (plusYears(years) > target) years--;
+    const rest = Math.floor((target - plusYears(years)) / 1000);
+    return {
+      years,
+      days: Math.floor(rest / 86400),
+      hours: Math.floor(rest / 3600) % 24,
+      minutes: Math.floor(rest / 60) % 60,
+      seconds: rest % 60
+    };
   }
 
-  function render(target) {
-    const now = new Date();
-    const totalSec = Math.max(0, Math.floor((target.getTime() - now.getTime()) / 1000));
+  function render(now) {
+    const t = timeLeft(now);
+    for (const unit of ["years", "days", "hours", "minutes", "seconds"]) $(unit).textContent = t[unit];
 
-    const secPerYear = 365.25 * 86400;
-    const years = Math.floor(totalSec / secPerYear);
-    const remAfterYears = totalSec - Math.floor(years * secPerYear);
+    const spoken = `${t.years} years, ${t.days} days, ${t.hours} hours and ${t.minutes} minutes left`;
+    if ($("spoken").textContent !== spoken) $("spoken").textContent = spoken;
 
-    const days = Math.floor(remAfterYears / 86400);
-    const hours = Math.floor((remAfterYears % 86400) / 3600);
-    const minutes = Math.floor((remAfterYears % 3600) / 60);
-    const seconds = remAfterYears % 60;
+    $("note").textContent = t.done ? "Time's up! Mr. Z is retired." : "";
 
-    if (els.years) els.years.textContent = String(years);
-    if (els.days) els.days.textContent = String(days);
-    if (els.hours) els.hours.textContent = String(hours).padStart(2, "0");
-    if (els.minutes) els.minutes.textContent = String(minutes).padStart(2, "0");
-    if (els.seconds) els.seconds.textContent = String(seconds).padStart(2, "0");
-
-    // Rotate ONLY the clock hand around the (100, 100) hub
-    if (els.handPivot) {
-      const deg = (now.getSeconds() + now.getMilliseconds() / 1000) * 6;
-      els.handPivot.setAttribute("transform", `rotate(${deg.toFixed(2)} 100 100)`);
-    }
+    // The angle keeps growing through the day so the hand never spins backward at 12.
+    const s = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+    $("second").style.transform = `rotate(${s * 6 - 180}deg)`;   // the logo draws it pointing down
   }
 
-  async function init() {
+  function showDate() {
+    $("date").textContent = target.toLocaleString("en-US", {
+      timeZone: "America/Los_Angeles", weekday: "long", month: "long",
+      day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit"
+    });
+  }
+
+  async function loadStatus() {
     try {
       const res = await fetch(`./status.json?t=${Date.now()}`, { cache: "no-store" });
-      if (!res.ok) throw new Error("status.json missing");
+      if (!res.ok) throw new Error(`status.json returned ${res.status}`);
       const data = await res.json();
 
-      applyRing(data.ring);
-      if (els.title && data.label) els.title.textContent = data.label;
+      $("ring").setAttribute("class", RINGS.includes(data.ring) ? data.ring : "");
+      if (data.label) $("title").textContent = data.label;
 
-      const target = new Date(data.targetDate);
-      if (Number.isNaN(target.getTime())) return;
-
-      if (els.subtitle) {
-        els.subtitle.textContent = target.toLocaleString("en-US", {
-          weekday: "long",
-          month: "long",
-          day: "numeric",
-          year: "numeric",
-          hour: "numeric",
-          minute: "2-digit"
-        });
-      }
-
-      render(target);
-      if (timer) clearInterval(timer);
-      timer = setInterval(() => render(target), 1000);
-    } catch {
-      applyRing("unknown");
+      const date = new Date(data.targetDate);
+      if (Number.isNaN(date.getTime())) throw new Error("targetDate is not a valid date");
+      target = date;
+      showDate();
+      render(new Date());
+    } catch (err) {
+      console.warn("Could not read status.json; using the built-in date.", err);
     }
   }
 
-  init();
+  function tick() {
+    render(new Date());
+    setTimeout(tick, 1000 - Date.now() % 1000);   // stay locked to the real second
+  }
+
+  // Tells Canvas how tall this section is, so there is no inner scroll bar.
+  let asked = 0;
+  function fit() {
+    const height = Math.ceil($("wrap").getBoundingClientRect().height);
+    if (parent === window || !height || height === asked) return;
+    asked = height;
+    parent.postMessage(JSON.stringify({ subject: "lti.frameResize", height }), "*");
+  }
+  new ResizeObserver(fit).observe($("wrap"));
+  addEventListener("load", () => { asked = 0; fit(); });
+
+  showDate();
+  tick();
+  loadStatus();
 })();
